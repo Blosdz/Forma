@@ -1,0 +1,65 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+.material-symbols-outlined {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+}
+html:has(dialog[open]) { overflow: hidden; }
+[data-track] { scrollbar-width: none; }
+
+/* Contenido escrito en el editor */
+.entry > * + * { margin-top: 1.25rem; }
+.entry h2 { @apply font-headline text-headline-md; }
+.entry h3 { @apply font-title text-title-lg; }
+.entry a { text-decoration: underline; }
+.entry ul { list-style: disc; padding-left: 1.5rem; }
+.entry ol { list-style: decimal; padding-left: 1.5rem; }
+.entry blockquote { @apply border-l-2 border-light-primary pl-gutter-md; }
+.entry img { @apply rounded-md; }
+.video-frame iframe, .video-frame video { width: 100%; height: auto; aspect-ratio: 16 / 9; }
+
+/* ---------- Animaciones (desactivadas si el sistema pide menos movimiento) ---------- */
+.preview { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+.is-playing .preview { opacity: 1; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+
+  /* Cambio entre páginas */
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root) { animation: page-out 180ms ease-in both; }
+  ::view-transition-new(root) { animation: page-in 320ms cubic-bezier(0.2, 0, 0, 1) both; }
+
+  /* Menú: baja al abrir y sube al cerrar */
+  #menu-drawer {
+    opacity: 0;
+    transform: translateY(-32px);
+    transition: opacity 280ms ease, transform 380ms cubic-bezier(0.2, 0, 0, 1), display 380ms allow-discrete, overlay 380ms allow-discrete;
+  }
+  #menu-drawer[open] { opacity: 1; transform: none; }
+  @starting-style {
+    #menu-drawer[open] { opacity: 0; transform: translateY(-32px); }
+  }
+  #menu-drawer[open] section { animation: rise 520ms cubic-bezier(0.2, 0, 0, 1) both; }
+  #menu-drawer[open] section:nth-of-type(1) { animation-delay: 90ms; }
+  #menu-drawer[open] section:nth-of-type(2) { animation-delay: 180ms; }
+  #menu-drawer[open] section:nth-of-type(3) { animation-delay: 270ms; }
+
+  .media-card img { transition: transform 600ms cubic-bezier(0.2, 0, 0, 1); }
+  .media-card:hover img, .media-card:focus-visible img { transform: scale(1.06); }
+  .preview, .play-icon { transition: opacity 300ms ease; }
+}
+.is-playing .play-icon { opacity: 0; }
+
+@keyframes rise { from { opacity: 0; transform: translateY(28px); } }
+@keyframes page-out { to { opacity: 0; } }
+@keyframes page-in { from { opacity: 0; transform: translateY(16px); } }

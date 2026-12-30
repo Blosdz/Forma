@@ -1,0 +1,62 @@
+name: forma
+
+x-wp-env: &wp-env
+  WORDPRESS_DB_HOST: db
+  WORDPRESS_DB_USER: forma
+  WORDPRESS_DB_PASSWORD: ${DB_PASSWORD}
+  WORDPRESS_DB_NAME: forma
+  WORDPRESS_DEBUG: "1"
+  WORDPRESS_CONFIG_EXTRA: |
+    define('WP_DEBUG_LOG', true);
+    define('WP_DEBUG_DISPLAY', false);
+
+x-wp-volumes: &wp-volumes
+  - wp:/var/www/html
+  - ./theme/forma:/var/www/html/wp-content/themes/forma:ro
+
+services:
+  db:
+    image: mariadb:11.4
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: forma
+      MARIADB_USER: forma
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    volumes:
+      - db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      retries: 30
+
+  wordpress:
+    image: wordpress:php8.3-apache
+    restart: unless-stopped
+    depends_on:
+      db: { condition: service_healthy }
+    ports:
+      - "127.0.0.1:8080:80"
+    environment: *wp-env
+    volumes: *wp-volumes
+
+  # Solo para comandos: docker compose run --rm cli wp ...
+  cli:
+    image: wordpress:cli-php8.3
+    profiles: [cli]
+    user: "33:33"
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      <<: *wp-env
+      ADMIN_USER: ${ADMIN_USER}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      WP_CLI_CACHE_DIR: /tmp/wp-cli
+    volumes:
+      - wp:/var/www/html
+      - ./theme/forma:/var/www/html/wp-content/themes/forma:ro
+      - ./demo:/demo:ro
+
+volumes:
+  db:
+  wp:
