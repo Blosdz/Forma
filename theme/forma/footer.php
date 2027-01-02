@@ -25,13 +25,6 @@ $messages = ['ok' => '¡Gracias! Te has suscrito.', 'error' => 'Revisa el correo
             <p role="status" class="font-body text-body-md <?php echo $status === 'ok' ? 'text-light-on-surface' : 'text-light-error'; ?>"><?php echo esc_html($messages[$status]); ?></p>
           <?php endif; ?>
         </div>
-
-        <?php if (forma('correo')) : ?>
-          <div class="flex flex-col gap-gutter-xs">
-            <span class="font-label text-label-sm text-light-on-surface-variant">Contacto</span>
-            <a href="<?php echo esc_url('mailto:' . forma('correo')); ?>" class="font-body text-body-md text-light-on-surface hover:underline"><?php echo esc_html(forma('correo')); ?></a>
-          </div>
-        <?php endif; ?>
       </div>
 
       <?php foreach (['explorar' => 'md:col-span-3 md:col-start-7', 'recursos' => 'md:col-span-3'] as $location => $class) :

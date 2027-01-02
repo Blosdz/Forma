@@ -59,7 +59,6 @@ function forma_fields(): array {
         ]],
         'contacto' => ['Contacto y pie de página', [
             'boletin_texto' => ['Texto del boletín', 'text', 'Suscríbete a nuestro boletín'],
-            'correo'        => ['Correo de contacto', 'email', 'hola@formaestudio.com'],
             'copyright'     => ['Copyright', 'text', '© 2026 FORMA Estudio Creativo. Todos los derechos reservados.'],
         ]],
     ];
